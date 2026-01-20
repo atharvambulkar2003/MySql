@@ -1,0 +1,47 @@
+//creating a db
+create database if not exists employee;
+
+//deleting a db
+drop database employee;
+
+//creating a table
+create table  if not exists employee (id int primary key,name varchar(20) not null,date_of_joining timestamp default current_timestamp);
+
+//inserting a data
+insert into employee (id,name) values (101,'atharva');
+
+//constraint
+alter table employee add constraint primary key (id);
+alter table employee add constraint unique (name);
+
+//modify
+alter table employee
+modify name varchar(20) not null;
+
+//DQL
+select * from employee;
+
+//delete whole data
+truncate employee;
+
+
+//creating a database
+create table student(
+	roll_no int primary key,
+    first_name varchar(20) not null,
+    last_name varchar(20),
+    phone varchar(254) unique,
+    dob date not null,
+    blood_group varchar(3),
+    gender ENUM('Male', 'Female', 'Other','Not to Disclose'),
+    mobile char(10),
+    doj timestamp default current_timestamp
+);
+
+
+
+
+
+
+
+
