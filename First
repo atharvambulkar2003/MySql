@@ -25,7 +25,7 @@ select * from employee;
 truncate employee;
 
 
-//creating a database
+//creating a table
 create table student(
 	roll_no int primary key,
     first_name varchar(20) not null,
@@ -39,7 +39,484 @@ create table student(
 );
 
 
+//Auto Increment
+CREATE TABLE contacts(
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(320) NOT NULL
+);
 
+//Check Constraint
+CREATE TABLE parts (
+    part_no VARCHAR(18) PRIMARY KEY,
+    description VARCHAR(40),
+    cost DECIMAL(10,2 ),
+    price DECIMAL(10,2) NOT NULL CHECK (price >= 0)
+); 
+
+Alter table parts
+add constraint check_age check(cost>=price);
+
+//drop constraint
+alter table parts
+drop constraint check_age;
+or
+ALTER TABLE table_name
+DROP CHECK constraint_name;
+
+//add column
+ALTER TABLE vendors
+ADD COLUMN phone VARCHAR(15) AFTER name;
+
+//drop column
+Alter Table vendors
+drop column phone;
+
+//check constraint
+create table emp(id int auto_increment primary key,status varchar(7) check (Status In ('Active','Inactive')) default 'Active');
+insert into emp (status) values ('Active');
+select * from emp;
+
+OR
+
+create table emp(id int auto_increment primary key,status varchar(7) check (status='Active'OR status='Inactive') default 'Active');
+
+OR
+
+create table emp(id int auto_increment primary key,status varchar(7) default 'Active',
+constraint check_status  check (status='Active'OR status='Inactive')
+);
+
+//only one auto_increment 
+create table emp(id int auto_increment primary key,
+roll_no int auto_increment, -> X
+status varchar(7) default 'Active',
+constraint check_status  check (status='Active'OR status='Inactive'));
+
+
+##Thin client: Most processing is done on the server; the client mainly handles the user interface and requires continuous network access.
+##Thick (fat) client: Most processing is done on the client machine itself; it can work offline and relies less on the server.
+
+//select 
+SELECT 1 + 1;    
+SELECT NOW();
+SELECT CONCAT('John',' ','Doe');
+
+//alise
+select concat(customerName,' ',contactLastName) as full_name
+from customers;
+
+//concat
+select concat(name,' ',date_of_joining) as emp
+from employee;
+
+//order by
+select name 
+from employee
+order by
+salary DESC;
+
+or
+
+SELECT 
+  orderNumber, 
+  orderlinenumber, 
+  quantityOrdered * priceEach as total
+FROM 
+  orderdetails 
+ORDER BY 
+  quantityOrdered * priceEach DESC;
+
+//Order by using field
+select orderNumber,status
+from orders
+order by
+field(
+status,
+'In Process',
+'On Hold'
+);
+
+
+//##use is, not = to find null
+SELECT firstName, lastName, reportsTo 
+FROM employees
+where reportTo is null
+ORDER BY 
+reportsTo;
+
+//where
+SELECT 
+    lastname, 
+    firstname, 
+    jobtitle
+FROM
+    employees
+WHERE
+    jobtitle = 'Sales Rep';
+
+//with and
+SELECT 
+    lastname, 
+    firstname, 
+    jobtitle,
+    officeCode
+FROM
+    employees
+WHERE
+    jobtitle = 'Sales Rep' AND 
+    officeCode = 1;
+
+//with or
+  SELECT 
+    lastname, 
+    firstname, 
+    jobtitle,
+    officeCode
+FROM
+    employees
+WHERE
+    jobtitle = 'Sales Rep' AND 
+    officeCode = 1 or
+    lastName='Thompson'
+    ;
+
+//with between
+SELECT 
+    firstName, 
+    lastName, 
+    officeCode
+FROM
+    employees
+WHERE
+    officeCode BETWEEN 1 AND 3
+ORDER BY officeCode;
+
+//with like operator
+select firstName,lastName 
+from employee
+where firstName like '%f'
+order by lastName;
+
+//with __
+SELECT 
+    firstName, 
+    lastName
+FROM
+    employees
+WHERE
+    lastName LIKE 'f____r'
+ORDER BY firstName;
+
+
+//not equal to
+SELECT 
+    lastname, 
+    firstname, 
+    jobtitle
+FROM
+    employees
+WHERE
+    jobtitle <> 'Sales Rep';
+
+//Distinct
+select Distinct lastname
+from employees
+order by lastname;
+
+SELECT DISTINCT
+    state, city
+FROM
+    customers
+WHERE
+    state IS NOT NULL
+ORDER BY 
+    state, 
+    city;
+
+
+//Limit
+SELECT 
+    customerNumber, 
+    customerName, 
+    creditLimit
+FROM
+    customers
+ORDER BY creditLimit DESC
+LIMIT 5;
+
+//Offset starts from 0
+//LIMIT 0,1 → first row
+//LIMIT 1,1 → second row
+//LIMIT 2,1 -> third row
+
+//The first 1 → offset (how many rows to skip)
+//The second 1 → row count (how many rows to return)
+
+//Get the 3rd highest credit limit customer
+SELECT 
+    customerName, 
+    creditLimit
+FROM
+    customers
+ORDER BY 
+    creditLimit DESC
+LIMIT 2,1;
+
+//alis with seperator
+SELECT
+   CONCAT_WS(',', lastName, firstname) AS `Full name`
+FROM
+   employees;
+
+//paramater : function define
+//arguments : while calling fun we pass args
+
+//Foreign key
+CREATE TABLE categories(
+  categoryId INT AUTO_INCREMENT PRIMARY KEY, 
+  categoryName VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE products(
+  productId INT AUTO_INCREMENT PRIMARY KEY, 
+  productName VARCHAR(100) NOT NULL, 
+  categoryId INT, 
+  constraint f_k foreign key (categoryId) 
+				 references categories(categoryId)
+); 
+
+//To know constraints
+show create table products; 
+
+
+//FK with joins
+insert into categories values (1,'Cosmetics');
+insert into products values (101,'LUX', 1);
+
+show create table products;
+
+select * from categories as s
+inner join products as p
+on s.categoryId=p.categoryId;
+
+select * from categories as s
+left join products as p
+on s.categoryId=p.categoryId;
+
+select * from categories as s
+right join products as p
+on s.categoryId=p.categoryId;
+
+select * from categories as s
+left join products as p
+on s.categoryId=p.categoryId
+Union
+select * from categories as s
+right join products as p
+on s.categoryId=p.categoryId;
+
+//deleting a record
+delete from categories where categoryId=1 ;
+
+//drop fk
+ALTER TABLE products 
+DROP FOREIGN KEY fk_category;
+
+//to look at constraints
+show create table products; 
+
+//joins
+CREATE TABLE members (
+    member_id INT AUTO_INCREMENT,
+    name VARCHAR(100),
+    PRIMARY KEY (member_id)
+);
+
+CREATE TABLE committees (
+    committee_id INT AUTO_INCREMENT,
+    name VARCHAR(100),
+    PRIMARY KEY (committee_id)
+);
+
+INSERT INTO members(name)
+VALUES('John'),('Jane'),('Mary'),('David'),('Amelia');
+
+INSERT INTO committees(name)
+VALUES('John'),('Mary'),('Amelia'),('Joe');
+
+select m.member_id, m.name as member,
+	   c.committee_id,c.name as committee
+from members as m
+inner join committees as c
+on m.name=c.name;
+
+SELECT 
+    m.member_id, 
+    m.name AS member, 
+    c.committee_id, 
+    c.name AS committee
+FROM
+    members m
+LEFT JOIN committees c USING(name);
+
+
+
+
+-- left table only no intersection
+SELECT 
+    m.member_id, 
+    m.name AS member, 
+    c.committee_id, 
+    c.name AS committee
+FROM
+    members m
+LEFT JOIN committees c USING(name)
+WHERE c.committee_id IS NULL;
+
+SELECT 
+    m.member_id, 
+    m.name AS member, 
+    c.committee_id, 
+    c.name AS committee
+FROM
+    members m
+RIGHT JOIN committees c on c.name = m.name;
+
+SELECT 
+    m.member_id, 
+    m.name AS member, 
+    c.committee_id, 
+    c.name AS committee
+FROM
+    members m
+RIGHT JOIN committees c USING(name)
+WHERE m.member_id IS NULL;
+	   
+SELECT 
+    m.member_id, 
+    m.name AS member, 
+    c.committee_id, 
+    c.name AS committee
+FROM
+    members m
+CROSS JOIN committees c; 
+
+
+//subquery
+SELECT lastName, firstName
+FROM employees
+WHERE officeCode IN (SELECT officeCode FROM offices WHERE country = 'USA');
+
+//creating table using subquery
+CREATE TABLE emp AS
+SELECT *
+FROM employee
+WHERE department = 'IT';
+
+//procedures
+Delimiter//
+create procedure getCust()
+begin
+	SELECT 	customerName, city, state, postalCode, country
+	FROM customers
+	ORDER BY customerName; 
+end//
+Delimiter;
+
+call getCust();
+
+//In
+Delimiter//
+create procedure getOfficeByCountry(In countryName varchar(255))
+begin
+	SELECT * 
+ 	FROM offices
+	WHERE country = countryName;
+end//
+Delimiter;
+
+CALL GetOfficeByCountry('USA');
+
+//In and out
+Delimiter //
+create procdure GetOrderCountByStatus (In orderStatus varchar(20),Out total int)
+begin
+	select count(orderNumber) into total
+	FROM orders
+	WHERE status = orderStatus;
+END$$
+
+DELIMITER ;
+
+CALL GetOrderCountByStatus('Shipped',@total);
+SELECT @total;
+
+//In out procedure
+DELIMITER $$
+
+CREATE PROCEDURE SetCounter(
+	INOUT counter INT,
+    	IN inc INT
+)
+BEGIN
+	SET counter = counter + inc;
+END$$
+
+DELIMITER ;
+
+SET @counter = 1;
+CALL SetCounter(@counter,1); -- 2
+CALL SetCounter(@counter,1); -- 3
+CALL SetCounter(@counter,5); -- 8
+SELECT @counter; -- 8
+
+//views
+CREATE VIEW customerPayments
+AS 
+SELECT 
+    customerName, 
+    checkNumber, 
+    paymentDate, 
+    amount
+FROM
+    customers
+INNER JOIN
+    payments USING (customerNumber);
+
+
+SET SQL_SAFE_UPDATES = 0;
+update customerPayments set checkNumber='Ath123432' where checkNumber='HQ336336';
+SET SQL_SAFE_UPDATES = 1;
+
+SELECT * FROM customerPayments;
+
+select * from payments;
+
+//indexes
+CREATE TABLE t(
+   c1 INT PRIMARY KEY,
+   c2 INT NOT NULL,
+   c3 INT NOT NULL,
+   c4 VARCHAR(10),
+   INDEX(c1,c2)
+);
+
+CREATE INDEX idx_c4 ON t(c4);
+create index indexName on t(c4);
+create index idx on employee(emp_id);
+CREATE INDEX jobTitle ON employees(jobTitle);
+
+EXPLAIN SELECT 
+    employeeNumber, 
+    lastName, 
+    firstName
+FROM
+    employees
+WHERE
+    jobTitle = 'Sales Rep';
+
+SHOW INDEXES FROM employees; 
 
 
 
